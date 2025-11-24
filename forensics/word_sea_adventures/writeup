@@ -1,0 +1,29 @@
+The statement give a docx file, I can't see something wrong
+But searching in the internet I see that I have to convert it to a zip file
+I try to unzip it with the UI option but it does not work so I unzip it with the terminal
+So I get this
+unzip word_sea_adventures.zip 
+Archive:  word_sea_adventures.zip
+  inflating: [Content_Types].xml     
+  inflating: _rels/.rels             
+  inflating: word/document.xml       
+  inflating: word/_rels/document.xml.rels  
+  inflating: word/_rels/footnotes.xml.rels  
+  inflating: word/numbering.xml      
+  inflating: word/styles.xml         
+  inflating: word/footnotes.xml      
+  inflating: word/comments.xml       
+  inflating: docProps/core.xml       
+  inflating: docProps/app.xml        
+  inflating: docProps/custom.xml     
+  inflating: word/theme/theme1.xml   
+  inflating: word/settings.xml       
+  inflating: word/webSettings.xml    
+  inflating: word/fontTable.xml      
+  inflating: crab.jpg                
+  inflating: sponge.jpg              
+  inflating: squid.jpg  
+What calls my attention is that there are three images
+So let's try to do some forensics in this images, maybe steganograhy
+Before that lets try using strings command on the three images but I dont find anything
+
