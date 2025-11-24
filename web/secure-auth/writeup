@@ -1,0 +1,90 @@
+The statement give a web page in this url
+http://18.212.136.134:5200/
+It gives a username and a password for a guest user but you need admin priviledges for the flag
+Checking the cookies, there are two
+connect.sid and a session cookie with this values.
+connect.sid = s:pZEf3iWY1NmT-JZ5D0OumS1AdwV9AKw5.cFfZdER6ArCk3QwwN/hjHFYAXcmgtND5KxOW0jIpEDY
+session = .eJxFjEEKgDAMBL-ie-4L-gZ_IEVE01iILTTNSfp3exA8LTMw-2CLsutFCr8-mNoYqB0HqcJhKZzy9HE0mRF6cBgJw2cTcZDCTOeWMnyrRg61CMGDjbSNC1Oqeb9_1V8F6ies.aSNPHQ.my4-_k0-sD1f2fHTm5QNVIssDoI
+
+Let's begin with what is usual
+first an nmap scan
+
+sudo nmap -v -sS -Pn -O 18.212.136.134
+Host discovery disabled (-Pn). All addresses will be marked 'up' and scan times may be slower.
+Starting Nmap 7.98 ( https://nmap.org ) at 2025-11-23 14:31 -0400
+Initiating Parallel DNS resolution of 1 host. at 14:31
+Completed Parallel DNS resolution of 1 host. at 14:31, 0.61s elapsed
+Initiating SYN Stealth Scan at 14:31
+Scanning ec2-18-212-136-134.compute-1.amazonaws.com (18.212.136.134) [1000 ports]
+Discovered open port 25/tcp on 18.212.136.134
+Discovered open port 8080/tcp on 18.212.136.134
+Discovered open port 22/tcp on 18.212.136.134
+Discovered open port 3000/tcp on 18.212.136.134
+Discovered open port 9090/tcp on 18.212.136.134
+Completed SYN Stealth Scan at 14:31, 19.62s elapsed (1000 total ports)
+Initiating OS detection (try #1) against ec2-18-212-136-134.compute-1.amazonaws.com (18.212.136.134)
+Retrying OS detection (try #2) against ec2-18-212-136-134.compute-1.amazonaws.com (18.212.136.134)
+Nmap scan report for ec2-18-212-136-134.compute-1.amazonaws.com (18.212.136.134)
+Host is up (0.11s latency).
+Not shown: 995 filtered tcp ports (no-response)
+PORT     STATE SERVICE
+22/tcp   open  ssh
+25/tcp   open  smtp
+3000/tcp open  ppp
+8080/tcp open  http-proxy
+9090/tcp open  zeus-admin
+Warning: OSScan results may be unreliable because we could not find at least 1 open and 1 closed port
+Device type: general purpose|router|storage-misc
+Running (JUST GUESSING): Linux 4.X|2.6.X|3.X|5.X (93%), MikroTik RouterOS 7.X (87%), Synology DiskStation Manager 5.X (85%)
+OS CPE: cpe:/o:linux:linux_kernel:4.15 cpe:/o:linux:linux_kernel:2.6.32 cpe:/o:linux:linux_kernel:3 cpe:/o:linux:linux_kernel:5 cpe:/o:mikrotik:routeros:7 cpe:/o:linux:linux_kernel:5.6.3 cpe:/a:synology:diskstation_manager:5.2
+Aggressive OS guesses: Linux 4.15 (93%), Linux 2.6.32 (87%), Linux 2.6.32 - 3.13 (87%), Linux 3.10 (87%), Linux 3.10 - 4.11 (87%), Linux 3.2 - 4.14 (87%), Linux 3.3 (87%), Linux 3.4 - 3.10 (87%), Linux 4.15 - 5.19 (87%), Linux 4.19 (87%)
+No exact OS matches for host (test conditions non-ideal).
+Uptime guess: 47.729 days (since Mon Oct  6 21:01:23 2025)
+TCP Sequence Prediction: Difficulty=260 (Good luck!)
+IP ID Sequence Generation: All zeros
+
+Read data files from: /usr/local/bin/../share/nmap
+OS detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 25.52 seconds
+           Raw packets sent: 2086 (96.824KB) | Rcvd: 28 (1.424KB)x
+
+I see that 9090 is open and is from zeus-admin. Let's try to connect to it
+I try with netcat
+
+nc 18.212.136.134 9090
+
+HTTP/1.1 400 Bad Request
+Date: Sun, 23 Nov 2025 18:36:49 GMT
+Server: Apache/2.4.41 (Ubuntu)
+Content-Length: 302
+Connection: close
+Content-Type: text/html; charset=iso-8859-1
+
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>400 Bad Request</title>
+</head><body>
+<h1>Bad Request</h1>
+<p>Your browser sent a request that this server could not understand.<br />
+</p>
+<hr>
+<address>Apache/2.4.41 (Ubuntu) Server at 172.25.0.2 Port 80</address>
+</body></html>
+
+So I try with the browser and I get a webpage that allows to upload an image.
+But it fails when I try it.
+
+I try the direction http://18.212.136.134:3000/login
+and it shows a login page with trustfall login
+I tried with the credentials that were as placeholders.
+And It allows me to login, so there is a list of product and also a admin panel but it won't allow me to 
+access
+
+I try the direction http://18.212.136.134:8080/
+and there is a form to submit a feedback
+When I submit one, in the response I see this log
+2025-11-23 18:51:58,008 [http-nio-8080-exec-3] INFO  com.logforge.FeedbackServlet - [SESSION:063C305953EDEDDF8C48943E5D1CFB71] User feedback: useless
+
+Checking the cookies they share the cookies. So I need to scale the privileges on one of them (maybe).
+Investigating, there is a vuln of log injection that can lead to command injection, I will check that later
+https://owasp.org/www-community/attacks/Log_Injection

@@ -1,0 +1,99 @@
+The statement give us a link url
+http://18.212.136.134:9080/login
+Is a login page with username and password
+
+First lets start with a nmap scan
+And apparently is filtering my scan
+sudo nmap -v -sS -O 18.212.136.134
+Password:
+Starting Nmap 7.98 ( https://nmap.org ) at 2025-11-22 18:06 -0400
+Initiating Ping Scan at 18:06
+Scanning 18.212.136.134 [4 ports]
+Completed Ping Scan at 18:06, 3.03s elapsed (1 total hosts)
+Nmap scan report for 18.212.136.134 [host down]
+Read data files from: /usr/local/bin/../share/nmap
+Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn
+Nmap done: 1 IP address (0 hosts up) scanned in 3.21 seconds
+           Raw packets sent: 8 (304B) | Rcvd: 0 (0B)
+
+So I try with the nmap suggestion
+sudo nmap -v -sS -Pn -O 18.212.136.134
+Host discovery disabled (-Pn). All addresses will be marked 'up' and scan times may be slower.
+Starting Nmap 7.98 ( https://nmap.org ) at 2025-11-22 18:10 -0400
+Initiating Parallel DNS resolution of 1 host. at 18:10
+Completed Parallel DNS resolution of 1 host. at 18:10, 0.60s elapsed
+Initiating SYN Stealth Scan at 18:10
+Scanning ec2-18-212-136-134.compute-1.amazonaws.com (18.212.136.134) [1000 ports]
+Discovered open port 25/tcp on 18.212.136.134
+Discovered open port 22/tcp on 18.212.136.134
+Discovered open port 8080/tcp on 18.212.136.134
+Discovered open port 5001/tcp on 18.212.136.134
+Discovered open port 8081/tcp on 18.212.136.134
+Discovered open port 9080/tcp on 18.212.136.134
+Completed SYN Stealth Scan at 18:11, 21.20s elapsed (1000 total ports)
+Initiating OS detection (try #1) against ec2-18-212-136-134.compute-1.amazonaws.com (18.212.136.134)
+Retrying OS detection (try #2) against ec2-18-212-136-134.compute-1.amazonaws.com (18.212.136.134)
+Nmap scan report for ec2-18-212-136-134.compute-1.amazonaws.com (18.212.136.134)
+Host is up (0.12s latency).
+Not shown: 994 filtered tcp ports (no-response)
+PORT     STATE SERVICE
+22/tcp   open  ssh
+25/tcp   open  smtp
+5001/tcp open  commplex-link
+8080/tcp open  http-proxy
+8081/tcp open  blackice-icecap
+9080/tcp open  glrpc
+Warning: OSScan results may be unreliable because we could not find at least 1 open and 1 closed port
+Device type: general purpose|storage-misc|router
+Running (JUST GUESSING): Linux 4.X|2.6.X|3.X|5.X (92%), Synology DiskStation Manager 5.X (87%), MikroTik RouterOS 7.X (85%)
+OS CPE: cpe:/o:linux:linux_kernel:4.15 cpe:/o:linux:linux_kernel:2.6.32 cpe:/o:linux:linux_kernel:3 cpe:/o:linux:linux_kernel:5 cpe:/a:synology:diskstation_manager:5.2 cpe:/o:mikrotik:routeros:7 cpe:/o:linux:linux_kernel:5.6.3
+Aggressive OS guesses: Linux 4.15 (92%), Linux 2.6.32 (87%), Linux 2.6.32 - 3.13 (87%), Linux 3.10 - 4.11 (87%), Linux 3.2 - 4.14 (87%), Linux 3.4 - 3.10 (87%), Linux 4.15 - 5.19 (87%), Linux 5.0 - 5.14 (87%), OpenWrt 21.02 (Linux 5.4) (87%), Synology DiskStation Manager 5.2-5644 (87%)
+No exact OS matches for host (test conditions non-ideal).
+Uptime guess: 46.882 days (since Mon Oct  6 21:01:24 2025)
+TCP Sequence Prediction: Difficulty=255 (Good luck!)
+IP ID Sequence Generation: All zeros
+
+Read data files from: /usr/local/bin/../share/nmap
+OS detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 26.98 seconds
+           Raw packets sent: 2083 (96.692KB) | Rcvd: 27 (1.380KB)
+
+I see that ssh port is open but nothing more for the moment
+So I try to use gobuster, but while I'm trying to use gobuster I se that the web is actually allocated in the port 9080, then what is allocated in
+port 8080?
+
+Since I had to install gobuster first I find this wordlists
+https://github.com/danielmiessler/SecLists
+
+I clone the git repo and try this command
+
+gobuster dir --url http://18.212.136.134:9080/ -w /Users/pharaoh/Documents/hack-resources/SecLists/Discovery/Web-Content/common.txt
+===============================================================
+Gobuster v3.8.2
+by OJ Reeves (@TheColonial) & Christian Mehlmauer (@firefart)
+===============================================================
+[+] Url:                     http://18.212.136.134:9080/
+[+] Method:                  GET
+[+] Threads:                 10
+[+] Wordlist:                /Users/pharaoh/Documents/hack-resources/SecLists/Discovery/Web-Content/common.txt
+[+] Negative Status codes:   404
+[+] User Agent:              gobuster/3.8.2
+[+] Timeout:                 10s
+===============================================================
+Starting gobuster in directory enumeration mode
+===============================================================
+Login                (Status: 200) [Size: 630]
+connect              (Status: 302) [Size: 28] [--> /login]
+dashboard            (Status: 302) [Size: 28] [--> /login]
+login                (Status: 200) [Size: 630]
+logout               (Status: 302) [Size: 28] [--> /login]
+Progress: 4750 / 4750 (100.00%)
+===============================================================
+Finished
+===============================================================
+
+There is not that much to see... so I will try with sql injection, also, checking the console in the browser, I see that it is using milligram css 
+framework. Might be a vector for attack.
+I tried to do sql injection by myself but it is not the way. Reviewing again the browser console I see that there is a cookie named
+connect.sid : s%3ApZEf3iWY1NmT-JZ5D0OumS1AdwV9AKw5.cFfZdER6ArCk3QwwN%2FhjHFYAXcmgtND5KxOW0jIpEDY
+And researching a bit it is a cookie used by express.js or next.js

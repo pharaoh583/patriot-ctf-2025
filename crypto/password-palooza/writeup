@@ -1,0 +1,15 @@
+I get a hash that follows the following format
+<WORD><DIGIT><DIGIT>
+Where word is a common password that was leaked in a popular password breach.
+
+I download the common passwords file that I know named rockyou.txt
+I use the following command to try to break the hash
+john --wordlist=/Users/pharaoh/Documents/hack-resources/rockyou.txt --mask='?w?d?d' hash.txt
+But I get no answer, so I try with a specific hash format
+john --format=raw-md5 --wordlist=/Users/pharaoh/Documents/hack-resources/rockyou.txt --mask='?w?d?d' hash.txt
+
+And I get a result
+cat ~/.john/john.pot
+
+$dynamic_0$3a52fc83037bd2cb81c5a04e49c048a2:mr.krabbs57
+And is correct

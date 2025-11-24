@@ -1,0 +1,24 @@
+The challenge give a photo and the flag is the building name 
+So I try the only tool to seach images I know of:, google image search
+And apparently is the braken library, but it does not look like it, I continue serching for images
+and I found another in this link, is the exact match
+https://www.nytimes.com/2023/06/30/us/politics/heroes-act.html
+
+The text of the image is 
+The campus of George Mason University is seen in Fairfax, VA, on Wednesday, June 14, 2023.Credit...Shuran Huang for The New York Times
+
+I could not find the building name in google maps so I decided to go to the webpage where I found an interactive map, also while searching I found a hint that might be the admissions building
+https://mason.way.wf/
+
+Using this document and this map 
+https://webdocs.gmu.edu/wp-content/uploads/Discover-Mason-Booklet.pdf
+https://webdocs.gmu.edu/wp-content/uploads/25-087-Campus-Map-Update-Fairfax_ATI.pdf
+I found out that is the building number 14 which is
+David King Hall
+
+And the building which the picture was taken is 29 which is 
+Horizon Hall
+
+So the flag must be
+pctf{Horizon_Hall}
+And is correct :)
